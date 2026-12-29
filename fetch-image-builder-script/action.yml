@@ -28,7 +28,10 @@ runs:
       run: |
         name="${{ inputs.script }}"
         path="${RUNNER_TEMP}/${name}"
-        curl --fail --silent --show-error \
+        # Retries ride out a brief GitHub outage. --no-progress-meter, unlike
+        # --silent, still logs each retry.
+        curl --fail --no-progress-meter \
+          --retry 5 --retry-connrefused \
           --output "${path}" \
           "https://raw.githubusercontent.com/cyber-dojo-tools/image_builder/${{ inputs.ref }}/${name}"
         chmod +x "${path}"
